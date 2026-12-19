@@ -11,7 +11,7 @@
 <header><div><div class="sub">MACHIDA FIELD NOTE</div><h1>まちだフィールドノート</h1></div><div style="display:grid;gap:3px;justify-items:end"><div class="pill" id="saveState">読み込み中</div><button id="cloudBadge" onclick="go('data');setTimeout(()=>document.getElementById('cloudCard').scrollIntoView({block:'start',behavior:'smooth'}),80)" style="font-size:11px;min-height:25px;padding:3px 8px;background:#ffffff20;color:white;border-color:#ffffff30;border-radius:20px">☁ 未接続</button></div></header>
 <main>
 <section id="page-home" class="page active">
-<div class="card hero"><div class="title-row"><div><div class="muted">地域調査</div><h2 style="margin:8px 0 0">訪問・調査の進捗</h2></div><span class="chip" id="version">Ver.1.1</span></div><div class="row"><div><b id="visitNum" style="font-size:34px">0</b><span class="muted" id="visitDen"> / 0 地点</span></div><div class="grow"></div><b id="visitPercent">—</b></div><div class="progress"><span id="visitBar" style="width:0%"></span></div><div class="three"><div class="kpi"><small class="muted">活動日数</small><b id="daysNum">0日</b></div><div class="kpi"><small class="muted">現地ノート</small><b id="noteNum">0件</b></div><div class="kpi"><small class="muted">調査時間</small><b id="hoursNum">0h</b></div></div></div>
+<div class="card hero"><div class="title-row"><div><div class="muted">地域調査</div><h2 style="margin:8px 0 0">訪問・調査の進捗</h2></div><span class="chip" id="version">Ver.1.3</span></div><div class="row"><div><b id="visitNum" style="font-size:34px">0</b><span class="muted" id="visitDen"> / 0 地点</span></div><div class="grow"></div><b id="visitPercent">—</b></div><div class="progress"><span id="visitBar" style="width:0%"></span></div><div class="three"><div class="kpi"><small class="muted">活動日数</small><b id="daysNum">0日</b></div><div class="kpi"><small class="muted">現地ノート</small><b id="noteNum">0件</b></div><div class="kpi"><small class="muted">調査時間</small><b id="hoursNum">0h</b></div></div></div>
 <div class="two"><div class="card"><h3>本日のフィールドワーク</h3><div id="sessionPanel"></div></div><div class="card"><h3>次に調べること</h3><div id="nextResearch"></div><button class="small wide" onclick="go('research')">追加調査を開く</button></div></div>
 <div class="three"><button class="primary" onclick="newNote()">＋ 現地記録</button><button onclick="go('map')">地図・訪問地点</button><button onclick="go('data')">取込・保存</button></div>
 <div class="card" style="margin-top:13px"><div class="title-row"><h3>最近の記録</h3><button class="small" onclick="go('notes')">一覧</button></div><div id="recentNotes"></div></div>
@@ -28,15 +28,15 @@
 <section id="page-stats" class="page"><h2>集計・振り返り</h2><div id="statsPanel"></div><div class="card"><h3>フィールドワーク履歴</h3><div id="sessionHistory"></div></div></section>
 <section id="page-data" class="page"><h2>データ・設定</h2>
 <div class="card" id="cloudCard" style="scroll-margin-top:120px">
-  <div class="title-row"><h3 style="margin:0">☁ クラウド同期（Firebase）</h3><span class="chip" id="cloudAccount">ログインしていません</span></div>
+  <div class="title-row"><h3 style="margin:0">☁ クラウド同期（Realtime Database）</h3><span class="chip" id="cloudAccount">ログインしていません</span></div>
   <div id="cloudStatus" class="notice" role="status">未接続（端末内保存は利用できます）</div>
   <button id="cloudLoadBtn" class="small wide ghost" style="margin-top:8px" onclick="cloudConnect()">Firebase接続を確認・再試行</button>
   <div id="cloudLoginForm" style="margin-top:12px">
-    <div class="field"><label for="cloudEmail">メールアドレス</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="Firebaseに登録済みのメール"></div>
-    <div class="field"><label for="cloudPassword">パスワード</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="パスワード"></div>
-    <button id="cloudLoginBtn" class="primary wide" onclick="cloudLogin()">ログイン</button>
-    <button id="cloudPassReset" class="small ghost wide" style="margin-top:7px" onclick="cloudResetPassword()">パスワードを再設定</button>
-    <p class="muted">個人用のため、ユーザーの新規作成はFirebase Consoleで行います。パスワードはアプリの記録に保存しません。</p>
+    <button id="cloudLoginBtn" class="wide" onclick="cloudLogin()" disabled style="background:white;color:#27313d;border:1px solid #dadce0;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:650">
+      <span aria-hidden="true" style="font-size:20px;color:#4285f4;font-weight:800">G</span>Googleでログイン
+    </button>
+    <button id="cloudRedirectBtn" class="small ghost wide hidden" style="margin-top:7px" onclick="cloudRedirectLogin()">ポップアップが開かない場合（画面遷移でログイン）</button>
+    <p class="muted">登録された本人のGoogleアカウントだけがクラウドを利用できます。メール・パスワード入力は不要です。</p>
   </div>
   <div id="cloudControls" class="hidden" style="margin-top:12px">
     <p id="cloudSyncDetail" class="muted"></p>
@@ -49,13 +49,13 @@
     </details>
     <button id="cloudSignOut" class="small ghost wide" style="margin-top:10px" onclick="cloudLogout()">ログアウト（端末内データは保持）</button>
   </div>
-  <p class="muted">Firebase：端末の調査記録・写真・音声・位置情報を本人のUIDに限定して保存します。活動中・編集中は同期を保留。初回同期・競合解決には確認が必要です。無料枠を超えると利用料金が発生する場合があります。</p>
+  <p class="muted">Realtime Database：端末の調査記録・写真・音声・位置情報を許可されたGoogleアカウントのUIDに限定して保存します。Firestore・Storageは使用しません。活動中・編集中は同期を保留。初回同期・競合解決には確認が必要です。無料枠を超えると利用料金が発生する場合があります。</p>
 </div>
 <div class="card"><h3>訪問地点・施設の取り込み</h3><p class="notice">初期登録：2026年2月15日の公式GIS地点513件（地域観察の基準地点）。<a href="https://www.city.machida.tokyo.jp/shisei/opendata/chizujoho/senkyo.html" target="_blank" rel="noopener">出典：町田市</a> ／ <a href="https://kosodate-machida.tokyo.jp/soshiki/5/3/5738.html" target="_blank" rel="noopener">地域区分：学区別町名</a></p><p class="muted">CSV、GeoJSON（Point）、KML、GBFS JSONを取り込みます。座標はWGS84の緯度経度。行政の公開資料を変換したデータや、任意の調査地点を登録できます。</p><div class="two"><div class="field"><label>データの種類</label><select id="importKind"><option value="point">訪問地点・公共施設</option><option value="parking">駐車場所</option><option value="cycle">シェアサイクル</option></select></div><div class="field"><label>出典・時点</label><input id="importSource" placeholder="提供元・年月日"></div></div><input id="importFile" type="file" accept=".csv,.json,.geojson,.kml"><button class="primary wide" onclick="importLocations()" style="margin-top:8px">地点データを取り込む</button><button class="small" onclick="downloadTemplate()" style="margin-top:8px">CSVテンプレート</button><p class="muted">既存IDが同じデータは更新し、訪問履歴は保持します。IDがないデータは座標・名称からIDを生成します。</p><details><summary>公開データの入手先</summary><p><a href="https://opendata.city.machida.tokyo.jp/" target="_blank">町田市オープンデータカタログ</a>（SHPはGISソフトでGeoJSONに変換）</p><p><a href="https://api-public.odpt.org/api/v4/gbfs/hellocycling/station_information.json" target="_blank">HELLO CYCLING 位置情報JSON</a></p></details></div>
 <div class="card"><h3>シェアサイクル</h3><div id="cycleInfo"></div><div class="field"><label>市境周辺も取得する（町田市内＋概略矩形の周辺）</label><label class="checkbox"><input type="checkbox" id="cycleNearby">周辺ステーションを含める</label></div><button class="primary wide" onclick="refreshCycles(false)">公式の位置・空き状況を更新</button><p class="muted">貸出・返却は公式アプリで確認して行ってください。空き状況は変動します。</p></div>
 <div class="card"><h3>バックアップ・出力</h3><div id="storageInfo" class="muted"></div><div class="two" style="margin-top:10px"><button class="primary" onclick="backup()">全データをバックアップ</button><button onclick="document.getElementById('restoreFile').click()">バックアップから復元</button><button onclick="exportNotes()">ノートCSV</button><button onclick="exportGeo()">全地点GeoJSON</button><button onclick="exportVisits()">訪問履歴CSV</button><button onclick="exportReview()">AI調査・振り返り用</button></div><input type="file" id="restoreFile" accept=".json" hidden><div class="notice" style="margin-top:10px">写真・音声・GPS軌跡も含むバックアップを定期的に保存してください。端末・ブラウザが異なる場合は復元が必要です。バックアップには非公開の位置情報が含まれます。</div></div>
 <div class="card"><h3>利用設定</h3><div class="field"><label>1日の標準活動時間（時間）</label><input id="targetHours" type="number" min="1" max="12" step=".5"></div><label class="checkbox"><input id="trackSetting" type="checkbox">活動中にGPS軌跡を記録（許可が必要、電池消費あり）</label><button class="primary wide" onclick="saveSettings()" style="margin-top:8px">設定を保存</button><p class="muted">アプリをHTTPSで配信すると位置情報・音声録音・ホーム画面追加を利用しやすくなります。バックグラウンドでの軌跡記録は端末によって停止します。通信がない場合も記録は端末に保存できますが、地図背景の取得や外部API更新はできません。</p></div>
-<div class="card"><h3>データ管理</h3><button class="danger" onclick="resetAll()">すべての個人記録を消去</button><p class="muted">実行前にバックアップを保存してください。初期ステーション情報は保持します。</p><p class="footer-note">Ver.1.1 ／ 地域観察・公共政策学習用。個人を特定する情報は極力記録せず、写真への写り込みや私有地への立ち入りに注意してください。</p></div></section>
+<div class="card"><h3>データ管理</h3><button class="danger" onclick="resetAll()">すべての個人記録を消去</button><p class="muted">実行前にバックアップを保存してください。初期ステーション情報は保持します。</p><p class="footer-note">Ver.1.3 ／ 地域観察・公共政策学習用。個人を特定する情報は極力記録せず、写真への写り込みや私有地への立ち入りに注意してください。</p></div></section>
 </main>
 <nav class="nav"><button data-nav="home" class="active"><span>⌂</span>ホーム</button><button data-nav="map"><span>◎</span>地図</button><button data-nav="notes"><span>▤</span>記録</button><button data-nav="research"><span>⌕</span>調査</button><button data-nav="stats"><span>▥</span>分析</button><button data-nav="data"><span>⚙</span>設定</button></nav>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dialog" id="dialog"></div></div><div class="toast" id="toast" role="status"></div>
@@ -171,21 +171,23 @@ function exportGeo(){const f=[];for(const [kind,arr] of [['point',S.points],['cy
 function exportReview(){let t='# 町田市フィールドワーク振り返り '+day()+'\n\n現地記録と一次資料を分け、未確認事項を明記して、地域の課題・魅力・追加調査を整理してください。住民の個人情報・私的な情報は外部に送らないでください。\n\n';const c=countStats();t+='## 累計\n訪問 '+c.v+'/'+S.points.length+'、活動 '+c.days+'日、記録 '+S.notes.length+'件\n\n## 活動記録（過去30日）\n';for(const s of S.sessions.filter(x=>Date.parse(x.start)>Date.now()-30*864e5))t+='- '+date(s.start)+' / '+s.area+' '+s.place+' / '+s.theme+' / '+Math.round(mins(s.start,s.end))+'分\n  振り返り: '+s.review+'\n  次回: '+s.next+'\n';t+='\n## 現地ノート\n';for(const n of S.notes)t+='\n### '+n.title+'\n日時: '+dt(n.time)+' 地域: '+n.area+' 分野: '+n.category+' 分類: '+n.type+'\n現地事実: '+n.memo+'\n仮説: '+n.hypothesis+'\n';t+='\n## 政策研究・追加調査\n';for(const a of S.tasks)t+='\n### '+a.title+' ('+a.status+')\n疑問: '+a.question+'\n確認結果: '+a.findings+'\n管理主体: '+(a.department||'')+'\n予算・制度: '+(a.budget||'')+'\n出典: '+a.source+'\n次の調査: '+a.next+'\n';download('fieldwork_review_'+day()+'.md',t,'text/markdown;charset=utf-8')}
 function resetAll(){if(!confirm('個人記録、取込地点、設定をすべて消去しますか？'))return;if(!confirm('復元にはバックアップが必要です。本当に消去しますか？'))return;stopTrack();S=dflt();clearTimeout(cloudTimer);setCloudMessage('端末の記録を初期化しました。クラウドのデータは変更していません。');change();toast('初期状態に戻しました')}
 async function init(){try{db=await openDB();let data=await readDB();if(data)S=normalize(data);else await persist();$('saveState').textContent='✓ 端末に保存';if(S.active?.trackEnabled)startTrack()}catch(e){$('saveState').textContent='保存不可';toast('端末保存を利用できません。バックアップを必ず出力してください。')}renderAll();if(S.draft)toast('未保存の下書きがあります。設定から再開できます。');setInterval(()=>{if(S.active)renderHome()},60000)}
-// Firebase synchronization v1.1. All private cloud objects live under the signed-in UID.
+// Firebase Realtime Database synchronization v1.3. All private cloud objects live under the signed-in UID.
 const firebaseConfig = {
   apiKey: "AIzaSyCMVovR67mDNJUN6ELTVk-iOoBU0yK2BlQ",
   authDomain: "machidafieldnote.firebaseapp.com",
   projectId: "machidafieldnote",
-  storageBucket: "machidafieldnote.firebasestorage.app",
+  databaseURL: "https://machidafieldnote-default-rtdb.asia-southeast1.firebasedatabase.app/",
   messagingSenderId: "231422335996",
   appId: "1:231422335996:web:34fa8ea5725ee8544d3079"
 };
+// The client checks a digest; the database independently checks the verified Google identity.
+const GOOGLE_OWNER_HASH='9f22454a1370afe35eaf7e66a4cbb68b30aa162ffa1cdfc208e46be8e7c7ab2e';
 const CLOUD_FIELDS=['points','parking','notes','visits','tasks','sessions','plan','settings','layers'];
-const CLOUD_LIMIT=100*1024*1024, CLOUD_MEDIA_LIMIT=36*1024*1024;
+const CLOUD_LIMIT=100*1024*1024, CLOUD_MEDIA_LIMIT=36*1024*1024, RT_CHUNK=512*1024;
 const mediaHashes=new WeakMap();
-let cloudSdk=null,cloudLoadPromise=null,cloudAuth=null,cloudStore=null,cloudBucket=null,cloudUser=null;
-let cloudBusy=false,cloudMsg='未接続（端末内保存は利用できます）',cloudTimer=null,cloudRemote=null,cloudConflict=false,cloudReady=false,cloudEpoch=0;
-function cloudLocalMeta(){if(!S.cloudMeta||typeof S.cloudMeta!=='object')S.cloudMeta={uid:null,revision:null,hash:null,auto:false,lastSync:null};return S.cloudMeta}
+let cloudSdk=null,cloudLoadPromise=null,cloudAuth=null,cloudStore=null,cloudConnected=false,cloudUser=null;
+let cloudAuthNotice='',cloudBusy=false,cloudMsg='未接続（端末内保存は利用できます）',cloudTimer=null,cloudRemote=null,cloudConflict=false,cloudReady=false,cloudEpoch=0;
+function cloudLocalMeta(){if(!S.cloudMeta||typeof S.cloudMeta!=='object'||S.cloudMeta.backend!=='rtdb')S.cloudMeta={backend:'rtdb',uid:null,revision:null,hash:null,auto:false,lastSync:null};return S.cloudMeta}
 async function cloudPrepare(){
  const payload={schema:1},media=new Map();
  for(const key of CLOUD_FIELDS){
@@ -207,7 +209,7 @@ async function cloudPrepare(){
  const text=JSON.stringify(payload);return {payload,media,text,hash:await cloudHash(text)};
 }
 async function cloudHash(text){if(!globalThis.crypto?.subtle)throw Error('HTTPSまたはlocalhostで開いてください（安全なハッシュ処理が必要です）');const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(h),n=>n.toString(16).padStart(2,'0')).join('')}
-async function cloudPack(text){let raw=new TextEncoder().encode(text);if(raw.byteLength>CLOUD_LIMIT)throw Error('展開後データが100MBを超えています。JSONバックアップを使用し、添付ファイルを整理してください。');if(typeof CompressionStream==='function'){let compressed=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());return {bytes:compressed,encoding:'gzip'}}return {bytes:raw,encoding:'identity'}}
+async function cloudPack(text){let raw=new TextEncoder().encode(text);if(raw.byteLength>CLOUD_LIMIT)throw Error('展開後データが100MBを超えています。JSONバックアップを使用し、添付ファイルを整理してください。');if(typeof CompressionStream==='function'){let compressed=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());if(compressed.byteLength<raw.byteLength)return {bytes:compressed,encoding:'gzip'}}return {bytes:raw,encoding:'identity'}}
 async function cloudUnpack(bytes,encoding){if(encoding==='gzip'){if(typeof DecompressionStream!=='function')throw Error('このブラウザはgzip復元に対応していません。最新版のブラウザをお使いください。');const out=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());if(out.byteLength>CLOUD_LIMIT)throw Error('復元データが100MBを超えています');return new TextDecoder().decode(out)}if(encoding!=='identity')throw Error('未対応の保存形式です');return new TextDecoder().decode(bytes)}
 function cloudCheckPayload(p){if(p?.schema!==1)throw Error('未対応のクラウドデータ形式です');for(const k of ['points','parking','notes','visits','tasks','sessions'])if(!Array.isArray(p[k]))throw Error('不正なデータ形式：'+k);for(const k of ['plan','settings','layers'])if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))throw Error('不正なデータ形式：'+k);if(!Array.isArray(p.plan.ids))throw Error('不正な巡回計画です');return p}
 function cloudRevisionValid(r){return typeof r==='string'&&/^[a-zA-Z0-9-]{12,100}$/.test(r)}
@@ -222,18 +224,51 @@ function cloudDecision(link,uid,remote,hash){
   if(!localChanged&&remoteChanged)return 'pull';
   return 'conflict';
 }
-function cloudDoc(uid){return cloudSdk.fs.doc(cloudStore,'fieldnoteUsers',uid)}
-function cloudMediaObject(uid,digest){if(!/^[a-f0-9]{64}$/.test(digest))throw Error('不正な添付ファイルIDです');return cloudSdk.st.ref(cloudBucket,'fieldnoteUsers/'+uid+'/media/'+digest+'.bin')}
+function cloudRef(path){return cloudSdk.db.ref(cloudStore,path)}
+function cloudHeadRef(uid){return cloudRef('fieldnoteUsers/'+uid+'/head')}
+function cloudBlobPath(uid,kind,key){
+ if(kind==='snapshots'&&!cloudRevisionValid(key))throw Error('不正なリビジョンです');
+ if(kind==='media'&&!/^[a-f0-9]{64}$/.test(key))throw Error('不正な添付ファイルIDです');
+ return 'fieldnoteUsers/'+uid+'/'+kind+'/'+key;
+}
+function cloudRequireConnection(){if(!cloudConnected)throw Error('Realtime Databaseがオフラインです。接続を確認してから再試行してください。')}
+async function rtGet(path){cloudRequireConnection();const snap=await cloudSdk.db.get(cloudRef(path));cloudRequireConnection();return snap.exists()?snap.val():null}
+function chunkBase64(bytes){let parts=[];for(let i=0;i<bytes.length;i+=24576){const part=bytes.subarray(i,i+24576);parts.push(btoa(String.fromCharCode(...part)))}return parts.join('')}
+function chunkUnbase64(str){const b=atob(str);return Uint8Array.from(b,c=>c.charCodeAt(0))}
+function validBlobMeta(m,format,limit){return m&&m.format===format&&Number.isInteger(m.bytes)&&m.bytes>0&&m.bytes<=limit&&Number.isInteger(m.count)&&m.count>0&&m.count<=300&&Number.isInteger(m.length)&&m.length>0&&m.length<=Math.ceil(limit*4/3)+4&&m.count===Math.ceil(m.length/RT_CHUNK)}
+async function rtWriteValue(path,value){cloudRequireConnection();await cloudSdk.db.set(cloudRef(path),value)}
+async function rtSaveBlob(uid,epoch,path,content,format,byteCount,limit){
+ const meta={format,bytes:byteCount,length:content.length,count:Math.ceil(content.length/RT_CHUNK)};
+ if(!validBlobMeta(meta,format,limit))throw Error('保存データのサイズ制限を超えています');
+ const existing=await rtGet(path+'/meta');
+ if(existing){if(!validBlobMeta(existing,format,limit)||existing.bytes!==meta.bytes||existing.length!==meta.length||existing.count!==meta.count)throw Error('既存データのサイズが一致しません');return}
+ for(let i=0;i<meta.count;i++){
+    cloudGuard(uid,epoch);
+    // Partial uploads can be retried; an identical immutable chunk may be written again.
+    await rtWriteValue(path+'/chunks/c'+i,content.slice(i*RT_CHUNK,(i+1)*RT_CHUNK));
+ }
+ cloudGuard(uid,epoch);await rtWriteValue(path+'/meta',meta);
+}
+async function rtReadBlob(uid,epoch,path,format,limit,expectedBytes){
+ const meta=await rtGet(path+'/meta');
+ if(!validBlobMeta(meta,format,limit)||meta.bytes!==expectedBytes)throw Error('保存データの管理情報が不正です');
+ const parts=[];
+ for(let i=0;i<meta.count;i++){
+   cloudGuard(uid,epoch);const v=await rtGet(path+'/chunks/c'+i);
+   const expected=i===meta.count-1?meta.length-i*RT_CHUNK:RT_CHUNK;
+   if(typeof v!=='string'||v.length!==expected)throw Error('分割データが欠落しています');
+   parts.push(v);
+ }
+ const content=parts.join('');if(content.length!==meta.length)throw Error('データ長が一致しません');
+ if(format==='text'){if(new TextEncoder().encode(content).byteLength!==expectedBytes)throw Error('データサイズが一致しません');return content}
+ const bytes=chunkUnbase64(content);if(bytes.byteLength!==expectedBytes)throw Error('データサイズが一致しません');return bytes;
+}
 async function cloudUploadMedia(uid,epoch,media){
  let i=0;for(const [digest,file] of media){
    cloudGuard(uid,epoch);
-   const obj=cloudMediaObject(uid,digest);
-   let exists=false;try{const m=await cloudSdk.st.getMetadata(obj);if(+m.size!==file.size)throw Error('同じ添付IDのサイズが一致しません');exists=true}catch(e){if(e?.code!=='storage/object-not-found')throw e;}
-   if(!exists){setCloudMessage('新規添付を保存中… '+(i+1)+' / '+media.size);try{await cloudSdk.st.uploadBytes(obj,new TextEncoder().encode(file.data),{contentType:'application/octet-stream',cacheControl:'private, no-store'})}catch(e){
-       // Concurrent device may have created the same immutable hash object.
-       try{const m=await cloudSdk.st.getMetadata(obj);if(+m.size!==file.size)throw e}catch{throw e}
-     }}
-   i++;
+   const path=cloudBlobPath(uid,'media',digest);
+   setCloudMessage('添付ファイルを確認・保存中… '+(++i)+' / '+media.size);
+   await rtSaveBlob(uid,epoch,path,file.data,'text',file.size,CLOUD_MEDIA_LIMIT);
  }
 }
 async function cloudHydrate(uid,epoch,payload,cache){
@@ -241,18 +276,41 @@ async function cloudHydrate(uid,epoch,payload,cache){
  for(const n of payload.notes){
    if(!Array.isArray(n.media))throw Error('添付ファイル一覧が不正です');
    for(let i=0;i<n.media.length;i++){
-     const m=n.media[i],{cloudRef,bytes,...details}=m;
-     if(!/^[a-f0-9]{64}$/.test(cloudRef)||!Number.isInteger(bytes)||bytes<1||bytes>CLOUD_MEDIA_LIMIT)throw Error('添付ファイル参照が不正です');
-     cloudGuard(uid,epoch);let data=cache.get(cloudRef)?.data;
-     if(!data){setCloudMessage('添付ファイルを復元中… '+(++count)+'件');const bin=await cloudSdk.st.getBytes(cloudMediaObject(uid,cloudRef),CLOUD_MEDIA_LIMIT);if(bin.byteLength!==bytes)throw Error('添付ファイルサイズが一致しません');data=new TextDecoder().decode(bin);if(!/^data:(image|audio)\//.test(data)||await cloudHash(data)!==cloudRef)throw Error('添付ファイルの検証に失敗しました');cache.set(cloudRef,{data,size:bytes})}
-     else if(cache.get(cloudRef).size!==bytes)throw Error('添付ファイルサイズが一致しません');
-     n.media[i]={...details,data};mediaHashes.set(n.media[i],{data,hash:cloudRef});
+     const m=n.media[i],{cloudRef:refHash,bytes,...details}=m;
+     if(!/^[a-f0-9]{64}$/.test(refHash)||!Number.isInteger(bytes)||bytes<1||bytes>CLOUD_MEDIA_LIMIT)throw Error('添付ファイル参照が不正です');
+     cloudGuard(uid,epoch);let data=cache.get(refHash)?.data;
+     if(!data){setCloudMessage('添付ファイルを復元中… '+(++count)+'件');data=await rtReadBlob(uid,epoch,cloudBlobPath(uid,'media',refHash),'text',CLOUD_MEDIA_LIMIT,bytes);if(!/^data:(image|audio)\//.test(data)||await cloudHash(data)!==refHash)throw Error('添付ファイルの検証に失敗しました');cache.set(refHash,{data,size:bytes})}
+     else if(cache.get(refHash).size!==bytes)throw Error('添付ファイルサイズが一致しません');
+     n.media[i]={...details,data};mediaHashes.set(n.media[i],{data,hash:refHash});
    }
  }
  return payload;
 }
-function cloudObject(uid,revision){if(!cloudRevisionValid(revision))throw Error('不正なリビジョンです');return cloudSdk.st.ref(cloudBucket,'fieldnoteUsers/'+uid+'/snapshots/'+revision+'.bin')}
-function cloudFormattingError(e){const c=e?.code||'';const msgs={'auth/invalid-credential':'メールアドレスまたはパスワードが正しくないか、アカウントが登録されていません。','auth/invalid-email':'メールアドレスを確認してください。','auth/operation-not-allowed':'Firebase Authenticationでメール／パスワードを有効にしてください。','auth/too-many-requests':'試行回数が多いため、時間をおいてください。','auth/network-request-failed':'ネットワークに接続できません。','permission-denied':'FirestoreルールまたはログインUIDを確認してください。','storage/unauthorized':'StorageルールとログインUIDを確認してください。','storage/bucket-not-found':'Storageバケットが設定されていません。','storage/retry-limit-exceeded':'Storage接続に失敗しました。バケットのCORS・通信・Blazeプランを確認してください。','unavailable':'通信できません。端末内保存は維持されています。'};return msgs[c]||((e?.message||String(e)).slice(0,200))}
+async function cloudGetSnapshot(uid,epoch,head){return rtReadBlob(uid,epoch,cloudBlobPath(uid,'snapshots',head.revision),'b64',CLOUD_LIMIT,head.bytes)}
+function cloudFormattingError(e){const c=e?.code||'';const msgs={'auth/operation-not-allowed':'Firebase AuthenticationでGoogleを有効にしてください。','auth/unauthorized-domain':'アプリの公開ドメインをFirebase Authenticationの承認済みドメインに追加してください。','auth/popup-blocked':'ポップアップがブロックされました。ブラウザで許可するか、画面遷移ログインをご利用ください。','auth/popup-closed-by-user':'Googleログインを中止しました。','auth/cancelled-popup-request':'Googleログインを中止しました。','auth/account-exists-with-different-credential':'同じメールの別の認証方法が登録されています。Firebase Consoleでアカウントの紐付けを確認してください。','auth/too-many-requests':'試行回数が多いため、時間をおいてください。','auth/network-request-failed':'ネットワークに接続できません。','PERMISSION_DENIED':'Realtime DatabaseルールまたはGoogleアカウントを確認してください。','permission-denied':'Realtime DatabaseルールまたはGoogleアカウントを確認してください。','unavailable':'通信できません。端末内保存は維持されています。'};return msgs[c]||((e?.message||String(e)).slice(0,200))}
+function cloudCanRedirect(){return typeof location.hostname==='string'&&location.hostname==='machidafieldnote.firebaseapp.com'}
+async function cloudAccountAllowed(user){
+ if(!user||!user.emailVerified||typeof user.email!=='string')return false;
+ if(await cloudHash(user.email.trim().toLowerCase())!==GOOGLE_OWNER_HASH)return false;
+ const token=await user.getIdTokenResult();
+ return token.signInProvider==='google.com'&&token.claims?.email_verified===true;
+}
+async function cloudApplyAuth(user){
+ const tick=++cloudEpoch;cloudUser=null;cloudRemote=null;cloudConflict=false;clearTimeout(cloudTimer);
+ if(!user){cloudMsg=cloudAuthNotice||'未接続（端末内保存は利用できます）';renderCloud();return;}
+ try{
+   const ok=await cloudAccountAllowed(user);
+   if(tick!==cloudEpoch||cloudAuth.currentUser?.uid!==user.uid)return;
+   if(!ok){cloudAuthNotice='許可されたGoogleアカウントでログインしてください。このアカウントは利用できません。';cloudMsg=cloudAuthNotice;renderCloud();await cloudSdk.au.signOut(cloudAuth);return;}
+   cloudAuthNotice='';cloudUser=user;
+   const l=cloudLocalMeta();
+   cloudMsg=l.uid&&l.uid!==user.uid?'以前の同期アカウントと異なります。端末記録は保持されています。初回同期を確認してください。':'Googleログインしました。同期状態を確認してください。';
+   if(l.uid===user.uid&&l.auto)cloudQueue(2500);
+   renderCloud();
+ }catch(e){if(tick===cloudEpoch){cloudAuthNotice='認証の確認に失敗しました：'+cloudFormattingError(e);cloudMsg=cloudAuthNotice;renderCloud();try{await cloudSdk.au.signOut(cloudAuth)}catch(_){}}}
+}
+function cloudGoogleProvider(){const p=new cloudSdk.au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p}
+
 function setCloudMessage(msg,conflict=false){cloudMsg=msg;cloudConflict=conflict;renderCloud()}
 function renderCloud(){
  const target=$('cloudStatus');if(!target)return;
@@ -263,15 +321,16 @@ function renderCloud(){
  $('cloudControls').classList.toggle('hidden',!cloudUser);
  $('cloudLoadBtn').classList.toggle('hidden',!!cloudReady);
  $('cloudLoadBtn').disabled=cloudBusy;
- $('cloudLoginBtn').disabled=cloudBusy;
+ $('cloudLoginBtn').disabled=cloudBusy||!cloudReady;
+ $('cloudRedirectBtn').disabled=cloudBusy||!cloudReady;
+ $('cloudRedirectBtn').classList.toggle('hidden',!cloudCanRedirect());
  $('cloudSignOut').disabled=cloudBusy;
- $('cloudPassReset').disabled=cloudBusy;
  const meta=cloudLocalMeta();
  const linked=cloudUser&&meta.uid===cloudUser.uid&&meta.revision;
  $('cloudSyncDetail').textContent=linked?'最終同期：'+dt(meta.lastSync)+' / この端末は同期先に紐付け済み':'初回同期は、保存先にデータがあるか確認してから実行してください。';
  $('cloudAuto').checked=!!(linked&&meta.auto);$('cloudAuto').disabled=cloudBusy||!linked||cloudConflict;
  for(const k of ['cloudSyncBtn','cloudCheckBtn','cloudPullBtn','cloudPushBtn','cloudPreviousBtn'])$(k).disabled=cloudBusy||!cloudUser;
- $('cloudBadge').textContent=cloudUser?(cloudBusy?'☁ 同期処理中':cloudConflict?'☁ 要確認':'☁ 接続済み'):'☁ 未接続';
+ $('cloudBadge').textContent=cloudUser?(cloudBusy?'☁ 同期処理中':cloudConflict?'☁ 要確認':!cloudConnected?'☁ 接続待ち':'☁ 接続済み'):'☁ 未接続';
 }
 async function cloudLoad(){
  if(cloudReady)return;
@@ -279,85 +338,77 @@ async function cloudLoad(){
  if(!location.protocol.startsWith('http'))throw Error('クラウド同期はHTTPSで公開したアプリ（またはlocalhost）から利用してください。');
  cloudLoadPromise=(async()=>{
    const root='https://www.gstatic.com/firebasejs/12.16.0/';
-   const [app,au,fs,st]=await Promise.all([import(root+'firebase-app.js'),import(root+'firebase-auth.js'),import(root+'firebase-firestore.js'),import(root+'firebase-storage.js')]);
-   cloudSdk={app,au,fs,st};
+   const [app,au,db]=await Promise.all([import(root+'firebase-app.js'),import(root+'firebase-auth.js'),import(root+'firebase-database.js')]);
+   cloudSdk={app,au,db};
    const fb=app.getApps().find(x=>x.name==='machida-fieldnote')||app.initializeApp(firebaseConfig,'machida-fieldnote');
-   cloudAuth=au.getAuth(fb);cloudStore=fs.getFirestore(fb);cloudBucket=st.getStorage(fb);
-   cloudBucket.maxUploadRetryTime=30000;cloudBucket.maxOperationRetryTime=30000;
+   cloudAuth=au.getAuth(fb);cloudStore=db.getDatabase(fb,firebaseConfig.databaseURL);
+   db.onValue(db.ref(cloudStore,'.info/connected'),snap=>{cloudConnected=snap.val()===true;renderCloud();if(cloudConnected)cloudQueue(2500);});
    await au.setPersistence(cloudAuth,au.browserLocalPersistence);
    await new Promise((resolve,reject)=>{
       let first=true;
       au.onAuthStateChanged(cloudAuth,user=>{
-        cloudEpoch++;cloudUser=user;cloudRemote=null;cloudConflict=false;
-        if(user){const l=cloudLocalMeta();if(l.uid&&l.uid!==user.uid){cloudMsg='別のアカウントでログイン中。端末内の記録は変更されません。初回同期を確認してください。'}else{cloudMsg='ログインしました。同期状態を確認してください。'}if(l.uid===user.uid&&l.auto)cloudQueue(2500)}
-        else{cloudMsg='未接続（端末内保存は利用できます）';clearTimeout(cloudTimer)}
-        renderCloud();if(first){first=false;resolve()}
+        cloudApplyAuth(user).then(()=>{if(first){first=false;resolve()}}).catch(err=>{if(first){first=false;reject(err)}else{setCloudMessage('認証エラー：'+cloudFormattingError(err),true)}});
       },err=>{if(first){first=false;reject(err)}else{setCloudMessage('認証エラー：'+cloudFormattingError(err),true)}});
    });
+   try{const rr=await au.getRedirectResult(cloudAuth);if(rr?.user)await cloudApplyAuth(rr.user)}catch(e){setCloudMessage('Googleログインできません：'+cloudFormattingError(e),true)}
    cloudReady=true;renderCloud();cloudQueue(2500);
  })().catch(err=>{cloudLoadPromise=null;cloudReady=false;throw err});
  return cloudLoadPromise;
 }
 async function cloudConnect(){if(cloudBusy)return;cloudBusy=true;setCloudMessage('Firebase SDKを読み込み中…');try{await cloudLoad();setCloudMessage(cloudUser?'ログイン済み。同期状態を確認してください。':'接続準備が完了しました。ログインしてください。')}catch(e){setCloudMessage('接続できません：'+cloudFormattingError(e),true)}finally{cloudBusy=false;renderCloud()}}
 async function cloudLogin(){
- if(cloudBusy)return;
- const email=$('cloudEmail').value.trim(),pw=$('cloudPassword').value;
- if(!email||!pw)return toast('メールアドレスとパスワードを入力してください');
- cloudBusy=true;setCloudMessage('ログイン中…');
- try{await cloudLoad();await cloudSdk.au.signInWithEmailAndPassword(cloudAuth,email,pw);$('cloudPassword').value='';setCloudMessage('ログインしました。今すぐ同期または状態確認を選んでください。')}
- catch(e){setCloudMessage('ログインできません：'+cloudFormattingError(e),true)}
+ if(cloudBusy||!cloudReady)return;
+ cloudBusy=true;cloudAuthNotice='';setCloudMessage('Googleログイン中…');
+ try{const result=await cloudSdk.au.signInWithPopup(cloudAuth,cloudGoogleProvider());await cloudApplyAuth(result.user)}
+ catch(e){setCloudMessage('Googleログインできません：'+cloudFormattingError(e),true)}
+ finally{cloudBusy=false;renderCloud();if(cloudUser)cloudQueue(2500)}
+}
+async function cloudRedirectLogin(){
+ if(cloudBusy||!cloudReady||!cloudCanRedirect())return;
+ cloudBusy=true;cloudAuthNotice='';setCloudMessage('Googleログイン画面へ移動します…');
+ try{await cloudSdk.au.signInWithRedirect(cloudAuth,cloudGoogleProvider())}
+ catch(e){setCloudMessage('Googleログインできません：'+cloudFormattingError(e),true)}
  finally{cloudBusy=false;renderCloud()}
 }
-async function cloudResetPassword(){const email=$('cloudEmail').value.trim();if(!email)return toast('メールアドレスを入力してください');if(!confirm(email+' にパスワード再設定メールを送信しますか？'))return;cloudBusy=true;renderCloud();try{await cloudLoad();await cloudSdk.au.sendPasswordResetEmail(cloudAuth,email);toast('再設定メールを送信しました（登録状況によっては届かない場合があります）')}catch(e){toast('送信できません：'+cloudFormattingError(e))}finally{cloudBusy=false;renderCloud()}}
 async function cloudLogout(){if(cloudBusy||!cloudUser)return;if(!confirm('ログアウトしますか？ この端末の記録は残ります。'))return;cloudBusy=true;clearTimeout(cloudTimer);renderCloud();try{cloudLocalMeta().auto=false;await persist();await cloudSdk.au.signOut(cloudAuth)}catch(e){setCloudMessage('ログアウトできません：'+cloudFormattingError(e),true)}finally{cloudBusy=false;renderCloud()}}
-async function cloudReadHead(uid){const snap=await cloudSdk.fs.getDocFromServer(cloudDoc(uid));if(!snap.exists())return null;const d=snap.data();if(!cloudMetaValid(d))throw Error('クラウドの管理データを確認できません。上書きは中止しました。');return d}
+async function cloudReadHead(uid){const d=await rtGet('fieldnoteUsers/'+uid+'/head');if(!d)return null;if(!cloudMetaValid(d))throw Error('クラウドの管理データを確認できません。上書きは中止しました。');return d}
 function cloudGuard(uid,epoch){if(!cloudUser||cloudUser.uid!==uid||cloudEpoch!==epoch)throw Error('ログイン状態が変わったため、同期を中止しました')}
 function cloudCanSync(){if(S.active)throw Error('活動中です。GPS軌跡と記録の保護のため、活動を終了してから同期してください。');if(S.draft||$('modal').classList.contains('open'))throw Error('編集中の記録・下書きがあります。保存または閉じてから同期してください。');if(!db)throw Error('端末内保存が利用できません。クラウド同期の前に端末保存を復旧してください。')}
 function cloudLocalBackup(){backup()} // Explicit user-requested destructive recovery creates a downloadable copy first.
-async function cloudLink(uid,remote,hash){const meta=cloudLocalMeta();const keepAuto=meta.uid===uid&&meta.auto;S.cloudMeta={uid,revision:remote.revision,hash,auto:!!keepAuto,lastSync:now()};if(!await persist())throw Error('端末内の同期情報の保存に失敗しました。JSONバックアップを出力してください。');renderCloud()}
+async function cloudLink(uid,remote,hash){const meta=cloudLocalMeta();const keepAuto=meta.uid===uid&&meta.auto;S.cloudMeta={backend:'rtdb',uid,revision:remote.revision,hash,auto:!!keepAuto,lastSync:now()};if(!await persist())throw Error('端末内の同期情報の保存に失敗しました。JSONバックアップを出力してください。');renderCloud()}
 async function cloudUpload(uid,epoch,head,prepared){
  const {text,hash,media}=prepared;
- cloudGuard(uid,epoch);cloudCanSync();
- await cloudUploadMedia(uid,epoch,media);
+ cloudGuard(uid,epoch);cloudCanSync();cloudRequireConnection();
  const pack=await cloudPack(text);
+ await cloudUploadMedia(uid,epoch,media);
  const revision=(crypto.randomUUID?.()||id()+'-'+id()).replace(/[^a-zA-Z0-9-]/g,'');
- const obj=cloudObject(uid,revision);
  const oldRev=head?.revision||null;
- const meta={schema:1,revision,hash,encoding:pack.encoding,bytes:pack.bytes.byteLength,previousRevision:oldRev,previousHash:head?.hash||null,previousEncoding:head?.encoding||null,previousBytes:head?.bytes||null,updatedAt:cloudSdk.fs.serverTimestamp()};
+ const meta={schema:1,revision,hash,encoding:pack.encoding,bytes:pack.bytes.byteLength,updatedAt:cloudSdk.db.serverTimestamp()};
+ if(head){meta.previousRevision=head.revision;meta.previousHash=head.hash;meta.previousEncoding=head.encoding;meta.previousBytes=head.bytes}
  setCloudMessage('クラウドへ保存中…（'+(pack.bytes.byteLength/1048576).toFixed(2)+' MB）');
- // Immutable upload first; publish the revision only when the Firestore transaction succeeds.
- await cloudSdk.st.uploadBytes(obj,pack.bytes,{contentType:'application/octet-stream',cacheControl:'private, no-store'});
- let committed=false;
- try{
-   cloudGuard(uid,epoch);
-   // If edits appear during upload, leave the previous cloud revision unchanged.
-   cloudCanSync();if((await cloudPrepare()).hash!==hash)throw Error('保存中に端末の記録が変わりました。もう一度同期してください。');
-   await cloudSdk.fs.runTransaction(cloudStore,async tx=>{
-     const latest=await tx.get(cloudDoc(uid)),latestRev=latest.exists()?latest.data().revision:null;
-     if(latestRev!==oldRev)throw Error('別端末でクラウドが更新されました。上書きは中止しました。');
-     tx.set(cloudDoc(uid),meta);
-   });committed=true;
- }catch(e){
-   // A failed transaction could have an uncertain network outcome. Do not delete the uploaded object:
-   // it may have become the committed head. Avoid risking irreversible data loss.
-   throw e;
- }
- if(committed){
-   cloudGuard(uid,epoch);cloudRemote={...meta,updatedAt:null};
-   await cloudLink(uid,meta,hash);
-   // Retain this and the immediately previous snapshot. Cleanup only a known grandparent,
-   // never a current/previous revision; on failure harmless orphan snapshots may remain.
-   const stale=head?.previousRevision;
-   if(stale&&stale!==revision&&stale!==oldRev&&cloudRevisionValid(stale)){
-     try{await cloudSdk.st.deleteObject(cloudObject(uid,stale))}catch(e){console.warn('旧バックアップ削除保留',e?.code||'')}
-   }
+ await rtSaveBlob(uid,epoch,cloudBlobPath(uid,'snapshots',revision),chunkBase64(pack.bytes),'b64',pack.bytes.byteLength,CLOUD_LIMIT);
+ cloudGuard(uid,epoch);cloudCanSync();
+ if((await cloudPrepare()).hash!==hash)throw Error('保存中に端末の記録が変わりました。もう一度同期してください。');
+ cloudRequireConnection();
+ // Read head first to warm the local cache. Transaction still checks the server's current revision.
+ const fresh=await cloudReadHead(uid);if((fresh?.revision||null)!==oldRev)throw Error('別端末でクラウドが更新されました。上書きは中止しました。');
+ const result=await cloudSdk.db.runTransaction(cloudHeadRef(uid),current=>{
+   if((current?.revision||null)!==oldRev)return undefined;
+   return meta;
+ },{applyLocally:false});
+ if(!result.committed)throw Error('別端末でクラウドが更新されました。上書きは中止しました。');
+ cloudGuard(uid,epoch);cloudRemote=result.snapshot.val();
+ await cloudLink(uid,meta,hash);
+ const stale=head?.previousRevision;
+ if(stale&&stale!==revision&&stale!==oldRev&&cloudRevisionValid(stale)){
+   try{await cloudSdk.db.remove(cloudRef(cloudBlobPath(uid,'snapshots',stale)))}catch(e){console.warn('旧バックアップ削除保留',e?.code||'')}
  }
 }
 async function cloudDownload(uid,epoch,head,prepared){
  const startingHash=prepared.hash;
  cloudCanSync();if(!head)throw Error('クラウドに保存データがありません。');
  setCloudMessage('クラウドから取得中…');
- const bytes=await cloudSdk.st.getBytes(cloudObject(uid,head.revision),CLOUD_LIMIT);
+ const bytes=await cloudGetSnapshot(uid,epoch,head);
  if(bytes.byteLength!==head.bytes)throw Error('ダウンロードのサイズが一致しません。復元を中止しました。');
  const text=await cloudUnpack(bytes,head.encoding);
  const hash=await cloudHash(text);if(hash!==head.hash)throw Error('データ検証に失敗しました。復元を中止しました。');
@@ -384,12 +435,12 @@ async function cloudPreviousBackup(){
    const previous={schema:1,revision:head.previousRevision,hash:head.previousHash,encoding:head.previousEncoding,bytes:head.previousBytes};
    if(!cloudMetaValid(previous))throw Error('前回版を検証できません');
    setCloudMessage('前回クラウド版を取得中…');
-   const bin=await cloudSdk.st.getBytes(cloudObject(uid,previous.revision),CLOUD_LIMIT);
+   const bin=await cloudGetSnapshot(uid,epoch,previous);
    if(bin.byteLength!==previous.bytes)throw Error('サイズが一致しません');
    const str=await cloudUnpack(bin,previous.encoding);if(await cloudHash(str)!==previous.hash)throw Error('ハッシュが一致しません');
    const local=await cloudPrepare(),payload=await cloudHydrate(uid,epoch,cloudCheckPayload(JSON.parse(str)),local.media);
    cloudGuard(uid,epoch);
-   const state=structuredClone(S);for(const k of CLOUD_FIELDS)state[k]=payload[k];state.active=null;state.draft=null;state.cloudMeta={uid:null,revision:null,hash:null,auto:false,lastSync:null};
+   const state=structuredClone(S);for(const k of CLOUD_FIELDS)state[k]=payload[k];state.active=null;state.draft=null;state.cloudMeta={backend:'rtdb',uid:null,revision:null,hash:null,auto:false,lastSync:null};
    download('fieldnote_previous_cloud_'+day()+'.json',JSON.stringify({format:'machida-fieldnote-backup',savedAt:now(),state}));
    setCloudMessage('前回クラウド版をJSONとして出力しました（現在の端末データは変更していません）。');
  }catch(e){setCloudMessage('前回版を取得できません：'+cloudFormattingError(e),true)}finally{cloudBusy=false;renderCloud()}
@@ -434,7 +485,7 @@ async function cloudRun(action='sync',automatic=false){
  finally{cloudBusy=false;renderCloud()}
 }
 function cloudQueue(delay=45000){
- clearTimeout(cloudTimer);if(!cloudReady||cloudBusy||cloudConflict||!cloudUser||!navigator.onLine||S.active||S.draft)return;const meta=cloudLocalMeta();if(meta.uid!==cloudUser.uid||!meta.revision||!meta.auto)return;
+ clearTimeout(cloudTimer);if(!cloudReady||!cloudConnected||cloudBusy||cloudConflict||!cloudUser||!navigator.onLine||S.active||S.draft)return;const meta=cloudLocalMeta();if(meta.uid!==cloudUser.uid||!meta.revision||!meta.auto)return;
  cloudTimer=setTimeout(()=>{if(!cloudBusy&&!cloudConflict&&!S.active&&!S.draft)cloudRun('sync',true)},delay);
 }
 function cloudToggleAuto(){const meta=cloudLocalMeta();if(!cloudUser||meta.uid!==cloudUser.uid||!meta.revision)return;meta.auto=$('cloudAuto').checked;persist();if(meta.auto){setCloudMessage('自動同期を有効にしました。活動終了後、編集停止から約45秒後に確認します。');cloudQueue()}else{clearTimeout(cloudTimer);setCloudMessage('自動同期を停止しました。手動同期をご利用ください。')}}

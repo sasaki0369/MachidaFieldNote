@@ -1,0 +1,111 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "fieldnoteUsers": {
+      "$uid": {
+        "head": {
+          ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email === 'sasaki0369@gmail.com' && auth.token.firebase.sign_in_provider === 'google.com'",
+          ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email === 'sasaki0369@gmail.com' && auth.token.firebase.sign_in_provider === 'google.com' && newData.exists() && newData.child('revision').val() !== data.child('revision').val() && newData.child('previousRevision').val() === data.child('revision').val() && newData.child('previousHash').val() === data.child('hash').val() && newData.child('previousEncoding').val() === data.child('encoding').val() && newData.child('previousBytes').val() === data.child('bytes').val()",
+          ".validate": "newData.hasChildren(['schema', 'revision', 'hash', 'encoding', 'bytes', 'updatedAt']) && newData.child('revision').isString() && newData.child('revision').val().matches(/^[A-Za-z0-9-]+$/) && newData.child('revision').val().length >= 12 && newData.child('revision').val().length <= 100 && root.child('fieldnoteUsers').child($uid).child('snapshots').child(newData.child('revision').val()).child('meta').child('format').val() === 'b64' && root.child('fieldnoteUsers').child($uid).child('snapshots').child(newData.child('revision').val()).child('meta').child('bytes').val() === newData.child('bytes').val()",
+          "schema": {
+            ".validate": "newData.val() === 1"
+          },
+          "revision": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9-]+$/) && newData.val().length >= 12 && newData.val().length <= 100"
+          },
+          "hash": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]+$/) && newData.val().length === 64"
+          },
+          "encoding": {
+            ".validate": "newData.val() === 'gzip' || newData.val() === 'identity'"
+          },
+          "bytes": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 104857600"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "previousRevision": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9-]+$/) && newData.val().length >= 12 && newData.val().length <= 100"
+          },
+          "previousHash": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]+$/) && newData.val().length === 64"
+          },
+          "previousEncoding": {
+            ".validate": "newData.val() === 'gzip' || newData.val() === 'identity'"
+          },
+          "previousBytes": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 104857600"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "snapshots": {
+          "$rev": {
+            "meta": {
+              ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email === 'sasaki0369@gmail.com' && auth.token.firebase.sign_in_provider === 'google.com' && $rev.matches(/^[A-Za-z0-9-]+$/) && $rev.length >= 12 && $rev.length <= 100",
+              ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email === 'sasaki0369@gmail.com' && auth.token.firebase.sign_in_provider === 'google.com' && $rev.matches(/^[A-Za-z0-9-]+$/) && $rev.length >= 12 && $rev.length <= 100 && newData.exists() && (!data.exists() || (newData.child('format').val() === data.child('format').val() && newData.child('bytes').val() === data.child('bytes').val() && newData.child('length').val() === data.child('length').val() && newData.child('count').val() === data.child('count').val()))",
+              ".validate": "newData.hasChildren(['format','bytes','length','count']) && (newData.child('format').val() === 'b64') && newData.child('bytes').isNumber() && newData.child('bytes').val() >= 1 && newData.child('bytes').val() <= 104857600 && newData.child('length').isNumber() && newData.child('length').val() >= 1 && newData.child('length').val() <= 139810136 && newData.child('count').isNumber() && newData.child('count').val() >= 1 && newData.child('count').val() <= 300",
+              "format": {
+                ".validate": true
+              },
+              "bytes": {
+                ".validate": true
+              },
+              "length": {
+                ".validate": true
+              },
+              "count": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "chunks": {
+              "$part": {
+                ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email === 'sasaki0369@gmail.com' && auth.token.firebase.sign_in_provider === 'google.com' && $rev.matches(/^[A-Za-z0-9-]+$/) && $rev.length >= 12 && $rev.length <= 100 && $part.matches(/^c([0-9]|[1-9][0-9]|[12][0-9][0-9])$/)",
+                ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email === 'sasaki0369@gmail.com' && auth.token.firebase.sign_in_provider === 'google.com' && $rev.matches(/^[A-Za-z0-9-]+$/) && $rev.length >= 12 && $rev.length <= 100 && $part.matches(/^c([0-9]|[1-9][0-9]|[12][0-9][0-9])$/) && newData.isString() && (!data.exists() || (data.isString() && newData.val() === data.val()))",
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 524288"
+              }
+            },
+            ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email === 'sasaki0369@gmail.com' && auth.token.firebase.sign_in_provider === 'google.com' && $rev.matches(/^[A-Za-z0-9-]+$/) && $rev.length >= 12 && $rev.length <= 100 && data.exists() && !newData.exists() && root.child('fieldnoteUsers').child($uid).child('head').child('revision').val() !== $rev && root.child('fieldnoteUsers').child($uid).child('head').child('previousRevision').val() !== $rev"
+          }
+        },
+        "media": {
+          "$digest": {
+            "meta": {
+              ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email === 'sasaki0369@gmail.com' && auth.token.firebase.sign_in_provider === 'google.com' && $digest.matches(/^[a-f0-9]+$/) && $digest.length === 64",
+              ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email === 'sasaki0369@gmail.com' && auth.token.firebase.sign_in_provider === 'google.com' && $digest.matches(/^[a-f0-9]+$/) && $digest.length === 64 && newData.exists() && (!data.exists() || (newData.child('format').val() === data.child('format').val() && newData.child('bytes').val() === data.child('bytes').val() && newData.child('length').val() === data.child('length').val() && newData.child('count').val() === data.child('count').val()))",
+              ".validate": "newData.hasChildren(['format','bytes','length','count']) && (newData.child('format').val() === 'text') && newData.child('bytes').isNumber() && newData.child('bytes').val() >= 1 && newData.child('bytes').val() <= 37748736 && newData.child('length').isNumber() && newData.child('length').val() >= 1 && newData.child('length').val() <= 50331648 && newData.child('count').isNumber() && newData.child('count').val() >= 1 && newData.child('count').val() <= 300 && newData.child('bytes').val() === newData.child('length').val()",
+              "format": {
+                ".validate": true
+              },
+              "bytes": {
+                ".validate": true
+              },
+              "length": {
+                ".validate": true
+              },
+              "count": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "chunks": {
+              "$part": {
+                ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email === 'sasaki0369@gmail.com' && auth.token.firebase.sign_in_provider === 'google.com' && $digest.matches(/^[a-f0-9]+$/) && $digest.length === 64 && $part.matches(/^c([0-9]|[1-9][0-9]|[12][0-9][0-9])$/)",
+                ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email === 'sasaki0369@gmail.com' && auth.token.firebase.sign_in_provider === 'google.com' && $digest.matches(/^[a-f0-9]+$/) && $digest.length === 64 && $part.matches(/^c([0-9]|[1-9][0-9]|[12][0-9][0-9])$/) && newData.isString() && (!data.exists() || (data.isString() && newData.val() === data.val()))",
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 524288"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
