@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validHead() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['schema','revision','hash','encoding','bytes','previousRevision','previousHash','previousEncoding','previousBytes','updatedAt'])
+        && d.keys().hasOnly(['schema','revision','hash','encoding','bytes','previousRevision','previousHash','previousEncoding','previousBytes','updatedAt'])
+        && d.schema == 1
+        && d.revision is string && d.revision.matches('^[A-Za-z0-9-]{12,100}$')
+        && d.hash is string && d.hash.matches('^[a-f0-9]{64}$')
+        && d.encoding in ['gzip','identity']
+        && d.bytes is int && d.bytes > 0 && d.bytes <= 104857600
+        && (d.previousRevision == null || (d.previousRevision is string && d.previousRevision.matches('^[A-Za-z0-9-]{12,100}$')))
+        && (d.previousRevision == null
+            ? (d.previousHash == null && d.previousEncoding == null && d.previousBytes == null)
+            : (d.previousHash is string && d.previousHash.matches('^[a-f0-9]{64}$')
+              && d.previousEncoding in ['gzip','identity']
+              && d.previousBytes is int && d.previousBytes > 0 && d.previousBytes <= 104857600))
+        && d.updatedAt == request.time;
+    }
+    match /fieldnoteUsers/{uid} {
+      allow get: if owner(uid);
+      allow list: if false;
+      allow create: if owner(uid) && validHead() && request.resource.data.previousRevision == null;
+      allow update: if owner(uid) && validHead()
+        && request.resource.data.previousRevision == resource.data.revision
+        && request.resource.data.previousHash == resource.data.hash
+        && request.resource.data.previousEncoding == resource.data.encoding
+        && request.resource.data.previousBytes == resource.data.bytes
+        && request.resource.data.revision != resource.data.revision;
+      allow delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
