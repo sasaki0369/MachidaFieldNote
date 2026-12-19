@@ -214,12 +214,22 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#1769c2;flex:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+ 
+.range-card{background:#f1f7ff;border:1px solid #cfdef3;border-radius:15px;padding:13px;margin:5px 0 14px;scroll-margin-top:110px}
+.range-title{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.range-title>span{width:33px;height:33px;display:grid;place-items:center;background:#1b5ca0;color:white;border-radius:10px;font-size:23px;font-weight:800}
+.range-title h3{margin:0;font-size:16px}
+.range-start{font-weight:800;margin-bottom:8px;overflow-wrap:anywhere}.range-card .two{gap:7px}
+.range-help{font-size:11px;color:#526681;margin:8px 0;line-height:1.45}
+.range-info{padding:9px 10px;border:1px solid #cfdef3;border-radius:10px;background:#fff;color:#1b4d81;font-weight:800;font-size:13px;margin:7px 0}
+.range-create{min-height:49px}.range-home{margin-top:10px;border-color:#efd27b;background:#fffdf7;color:#233c5a}
+.range-card input,.range-card select{width:100%;min-width:0}
 </style></head><body>
 <header><div class="brand"><img class="brand-mark" src="icon-192.png" alt="" width="46" height="46"><div class="brand-copy"><h1>まちだフィールドノート</h1><div class="sub">MACHIDA FIELD NOTE</div></div></div><div style="display:grid;gap:3px;justify-items:end"><div class="pill" id="saveState">読み込み中</div><button id="cloudBadge" onclick="go('data');setTimeout(()=>document.getElementById('cloudCard').scrollIntoView({block:'start',behavior:'smooth'}),80)" style="font-size:11px;min-height:25px;padding:3px 8px;background:#ffffff20;color:white;border-color:#ffffff30;border-radius:20px">☁ 未接続</button></div></header>
 <main>
 <section id="page-home" class="page active">
 <div class="card hero">
-<div class="hero-title"><div><div class="hero-kicker">町田市の地域調査</div><h2>街の探索進捗</h2></div><span class="chip" id="version">Ver.1.5</span></div>
+<div class="hero-title"><div><div class="hero-kicker">町田市の地域調査</div><h2>街の探索進捗</h2></div><span class="chip" id="version">Ver.1.7</span></div>
 <div class="hero-body"><div class="hero-visit"><div class="hero-visit-label">訪問済み地点</div><div class="hero-visit-numbers"><b id="visitNum">0</b><span id="visitDen"> / 0 地点</span></div><div class="hero-remaining" id="visitRemaining">未訪問 — 地点</div></div><div class="hero-ring" id="heroRing"><div class="hero-ring-inner"><b id="visitPercent">—</b><span class="hero-ring-caption">訪問率</span></div></div></div>
 <div class="progress"><span id="visitBar" style="width:0%"></span></div>
 <div class="three"><div class="kpi"><small class="muted">活動日数</small><b id="daysNum">0日</b></div><div class="kpi"><small class="muted">現地ノート</small><b id="noteNum">0件</b></div><div class="kpi"><small class="muted">調査時間</small><b id="hoursNum">0h</b></div></div></div>
@@ -232,8 +242,19 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#1769c2;flex:none}
 </section>
 <section id="page-map" class="page">
 <div class="title-row"><h2>調査マップ</h2><button class="primary small" onclick="newNote()">＋ 記録</button></div>
-<div class="map-grid"><div><div class="card" style="padding:9px"><div class="toolbar"><button onclick="locateMap()" class="small">◎ 現在地</button><button onclick="fitAll()" class="small">全体表示</button><button onclick="setMapMode('point')" class="small">＋ 訪問地点</button><button onclick="setMapMode('parking')" class="small">＋ 駐車場所</button><button onclick="setMapMode('note')" class="small">＋ 地図で記録</button><button onclick="setMapMode('normal')" class="small">解除</button></div><div class="mapbox" style="margin-top:8px"><div id="map"></div><div id="mapMode">位置をタップして選択</div></div><div class="layer-grid" id="layers"></div><div class="row"><small id="mapCounts" class="grow"></small><button class="small" onclick="refreshCycles(true)">自転車情報更新</button></div><small id="cycleStamp"></small><div class="footer-note">基準地点：町田市「選挙」GIS（2026年2月15日時点、CC BY 4.0）。平時は掲示物がない場合があります。地域区分は市の学区別町名一覧を参考に分類。背景：国土地理院地理院タイル（通信時）。自転車：OpenStreet / 公共交通オープンデータセンター GBFS（CC BY 4.0）。</div></div></div>
-<div><div class="card"><h3>今日の訪問計画</h3><div id="planSummary"></div><div class="two"><div class="field"><label>移動手段</label><select id="planMode"><option value="bike">自転車</option><option value="walk">徒歩</option><option value="car">車</option></select></div><div class="field"><label>現地記録（分/地点）</label><input type="number" min="0" max="60" id="dwell" value="5"></div></div><div class="two"><button class="small" onclick="setMapMode('start')">出発地点を地図指定</button><button class="small" onclick="clearPlan()">選択解除</button></div><button class="primary wide" style="margin-top:6px" onclick="orderPlan()">訪問順を計算</button><div class="notice" style="margin-top:8px">距離・時間は直線距離×補正係数による概算。実際の道路・坂・交通規制は反映しません。</div><div id="mapTour" class="tour-plan-launch"></div><div id="planList" class="panel-scroll"></div></div>
+<div class="map-grid"><div><div class="card" style="padding:9px"><div class="toolbar"><button onclick="locateMap()" class="small">◎ 現在地</button><button onclick="fitAll()" class="small">全体表示</button><button onclick="openRangePlan()" class="small">◎ 周辺ルート</button><button onclick="setMapMode('point')" class="small">＋ 訪問地点</button><button onclick="setMapMode('parking')" class="small">＋ 駐車場所</button><button onclick="setMapMode('note')" class="small">＋ 地図で記録</button><button onclick="setMapMode('normal')" class="small">解除</button></div><div class="mapbox" style="margin-top:8px"><div id="map"></div><div id="mapMode">位置をタップして選択</div></div><div class="layer-grid" id="layers"></div><div class="row"><small id="mapCounts" class="grow"></small><button class="small" onclick="refreshCycles(true)">自転車情報更新</button></div><small id="cycleStamp"></small><div class="footer-note">基準地点：町田市「選挙」GIS（2026年2月15日時点、CC BY 4.0）。平時は掲示物がない場合があります。地域区分は市の学区別町名一覧を参考に分類。背景：国土地理院地理院タイル（通信時）。自転車：OpenStreet / 公共交通オープンデータセンター GBFS（CC BY 4.0）。</div></div></div>
+<div><div class="card"><h3 id="planHeading">今日の訪問計画</h3>
+<div class="range-card" id="planRange"><div class="range-title"><span aria-hidden="true">◎</span><h3>周辺ルートを自動作成</h3></div>
+<div id="rangeStartInfo" class="range-start"></div>
+<div class="two"><button class="small" onclick="rangePickStart()">地図から出発地点</button><button class="small" onclick="rangeUseGPS()">現在地から出発</button></div>
+<div class="range-help">駐車場所・シェアサイクルのピンからも出発地点を設定できます。</div>
+<div class="two"><div class="field"><label for="rangeShape">検索範囲</label><select id="rangeShape" onchange="renderRangeInfo(true)"><option value="circle">円（半径）</option><option value="square" selected>四方（東西南北）</option></select></div><div class="field"><label for="rangeKm">中心からの距離（km）</label><input type="number" min="0.1" max="30" step="0.1" id="rangeKm" value="2" oninput="renderRangeInfo(true)"></div></div>
+<div class="field"><label for="rangeTarget">対象地点</label><select id="rangeTarget" onchange="renderRangeInfo(true)"><option value="unvisited">未訪問のみ</option><option value="all">すべての訪問地点</option></select></div>
+<label class="checkbox"><input type="checkbox" id="rangeReturn" checked onchange="renderRangeInfo(true)"> 最後に出発地点へ戻る</label>
+<div id="rangeInfo" class="range-info" role="status"></div>
+<button class="primary wide range-create" id="rangeCreate" onclick="generateRangePlan()">範囲内の訪問順を計算</button>
+<p class="range-help">訪問順は位置座標から計算する近似ルートです。実際の道順・坂道はGoogleマップで確認してください。</p>
+</div><div id="planSummary"></div><div class="two"><div class="field"><label>移動手段</label><select id="planMode"><option value="bike">自転車</option><option value="walk">徒歩</option><option value="car">車</option></select></div><div class="field"><label>現地記録（分/地点）</label><input type="number" min="0" max="60" id="dwell" value="5"></div></div><div class="two"><button class="small" onclick="rangePickStart()">出発地点を地図指定</button><button class="small" onclick="clearPlan()">選択解除</button></div><button class="primary wide" style="margin-top:6px" onclick="orderPlan()">訪問順を計算</button><div class="notice" style="margin-top:8px">距離・時間は直線距離×補正係数による概算。実際の道路・坂・交通規制は反映しません。</div><div id="mapTour" class="tour-plan-launch"></div><div id="planList" class="panel-scroll"></div></div>
 <div class="card"><h3>訪問地点一覧</h3><div class="field"><input id="pointQuery" placeholder="名称・住所・地域で検索"></div><div class="two"><div class="field"><select id="pointArea"><option value="">全地域</option></select></div><div class="field"><select id="pointFilter"><option value="all">すべて</option><option value="unvisited">未訪問</option><option value="visited">訪問済み</option></select></div></div><div id="pointList" class="panel-scroll"></div></div></div></div>
 </section>
 <section id="page-tour" class="page">
@@ -272,7 +293,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#1769c2;flex:none}
 <div class="card"><h3>シェアサイクル</h3><div id="cycleInfo"></div><div class="field"><label>市境周辺も取得する（町田市内＋概略矩形の周辺）</label><label class="checkbox"><input type="checkbox" id="cycleNearby">周辺ステーションを含める</label></div><button class="primary wide" onclick="refreshCycles(false)">公式の位置・空き状況を更新</button><p class="muted">貸出・返却は公式アプリで確認して行ってください。空き状況は変動します。</p></div>
 <div class="card"><h3>バックアップ・出力</h3><div id="storageInfo" class="muted"></div><div class="two" style="margin-top:10px"><button class="primary" onclick="backup()">全データをバックアップ</button><button onclick="document.getElementById('restoreFile').click()">バックアップから復元</button><button onclick="exportNotes()">ノートCSV</button><button onclick="exportGeo()">全地点GeoJSON</button><button onclick="exportVisits()">訪問履歴CSV</button><button onclick="exportReview()">AI調査・振り返り用</button></div><input type="file" id="restoreFile" accept=".json" hidden><div class="notice" style="margin-top:10px">写真・音声・GPS軌跡も含むバックアップを定期的に保存してください。端末・ブラウザが異なる場合は復元が必要です。バックアップには非公開の位置情報が含まれます。</div></div>
 <div class="card"><h3>利用設定</h3><div class="field"><label>1日の標準活動時間（時間）</label><input id="targetHours" type="number" min="1" max="12" step=".5"></div><label class="checkbox"><input id="trackSetting" type="checkbox">活動中にGPS軌跡を記録（許可が必要、電池消費あり）</label><button class="primary wide" onclick="saveSettings()" style="margin-top:8px">設定を保存</button><p class="muted">アプリをHTTPSで配信すると位置情報・音声録音・ホーム画面追加を利用しやすくなります。バックグラウンドでの軌跡記録は端末によって停止します。通信がない場合も記録は端末に保存できますが、地図背景の取得や外部API更新はできません。</p></div>
-<div class="card"><h3>データ管理</h3><button class="danger" onclick="resetAll()">すべての個人記録を消去</button><p class="muted">実行前にバックアップを保存してください。初期ステーション情報は保持します。</p><p class="footer-note">Ver.1.5 ／ 地域観察・公共政策学習用。個人を特定する情報は極力記録せず、写真への写り込みや私有地への立ち入りに注意してください。</p></div></section>
+<div class="card"><h3>データ管理</h3><button class="danger" onclick="resetAll()">すべての個人記録を消去</button><p class="muted">実行前にバックアップを保存してください。初期ステーション情報は保持します。</p><p class="footer-note">Ver.1.7 ／ 地域観察・公共政策学習用。個人を特定する情報は極力記録せず、写真への写り込みや私有地への立ち入りに注意してください。</p></div></section>
 </main>
 <nav class="nav"><button data-nav="home" class="active"><span>⌂</span>ホーム</button><button data-nav="map"><span>◎</span>地図</button><button data-nav="notes"><span>▤</span>記録</button><button data-nav="research"><span>⌕</span>調査</button><button data-nav="stats"><span>▥</span>分析</button><button data-nav="data"><span>⚙</span>設定</button></nav>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dialog" id="dialog"></div></div><div class="toast" id="toast" role="status"></div>
@@ -316,7 +337,7 @@ function trackLength(t){let v=0;for(let i=1;i<(t||[]).length;i++)v+=hav(t[i-1],t
 function startTrack(){if(!navigator.geolocation||!S.active)return;stopTrack();watchId=navigator.geolocation.watchPosition(p=>{lastGPS={lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy,time:now()};if(!S.active)return;let a=S.active.track,last=a.at(-1);if(lastGPS.accuracy<=100&&(!last||hav(last,lastGPS)*1000>=10)){a.push(lastGPS);persist();if(map&&currentPage==='map')renderMap()}},e=>toast('GPS軌跡を取得できません：'+e.message),{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
 function stopTrack(){if(watchId!==null)navigator.geolocation?.clearWatch(watchId);watchId=null}
 function getGPS(){return new Promise((resolve,reject)=>{if(!navigator.geolocation)return reject(Error('位置情報非対応'));navigator.geolocation.getCurrentPosition(p=>{lastGPS={lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy,time:now()};resolve(lastGPS)},reject,{enableHighAccuracy:true,timeout:15000,maximumAge:10000})})}
-function initMap(){if(map)return;map=L.map('map',{zoomControl:true,preferCanvas:true}).setView([35.565,139.44],12);L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{attribution:'<a href="https://www.gsi.go.jp/">国土地理院</a>',maxZoom:18,minZoom:5}).addTo(map);markers=L.layerGroup().addTo(map);routeGroup=L.layerGroup().addTo(map);fitAll();map.on('click',e=>{const p={lat:e.latlng.lat,lng:e.latlng.lng};if(mapMode==='point'||mapMode==='parking'){const k=mapMode;setMapMode('normal');editPoint(k,null,p)}else if(mapMode==='note'){setMapMode('normal');newNote(p)}else if(mapMode==='start'){S.plan.start=p;setMapMode('normal');change();toast('出発地点を設定しました')}})}
+function initMap(){if(map)return;map=L.map('map',{zoomControl:true,preferCanvas:true}).setView([35.565,139.44],12);L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{attribution:'<a href="https://www.gsi.go.jp/">国土地理院</a>',maxZoom:18,minZoom:5}).addTo(map);markers=L.layerGroup().addTo(map);routeGroup=L.layerGroup().addTo(map);fitAll();map.on('click',e=>{const p={lat:e.latlng.lat,lng:e.latlng.lng};if(mapMode==='point'||mapMode==='parking'){const k=mapMode;setMapMode('normal');editPoint(k,null,p)}else if(mapMode==='note'){setMapMode('normal');newNote(p)}else if(mapMode==='start'){setMapMode('normal');setPlanStart(p);toast('出発地点を設定しました');openRangePlan()}})}
 const LAYERS=[['unvisited','○ 未訪問'],['visited','✓ 訪問済み'],['cycles','自転車'],['parking','P 駐車場所'],['notes','● ノート'],['tracks','軌跡']];
 function renderMap(){if(!map)return;markers.clearLayers();routeGroup.clearLayers();const vs=visitedSet(),pids=new Set(S.plan.ids);function marker(o,c,t,popup){if(!validPos(o.lat,o.lng))return;const m=L.marker(pos(o),{icon:L.divIcon({className:'map-pin',html:'<div class="pin '+c+'">'+esc(t)+'</div>',iconSize:[29,29],iconAnchor:[14,14]})});m.bindPopup(popup);m.addTo(markers)}
 for(const p of S.points){const done=vs.has(p.id);if(!S.layers[done?'visited':'unvisited'])continue;const q=esc(JSON.stringify(p.id));marker(p,(done?'done':'')+(pids.has(p.id)?' selected':''),done?'✓':'○','<b>'+esc(p.name)+'</b><br>'+esc(p.address||p.area||'')+'<br><small>'+esc(p.source||'')+'</small><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(p.lat+','+p.lng)+'">地図アプリで開く</a><br>'+mapsNavLink(p,S.plan.mode)+'<br><button onclick="togglePlan('+q+')">'+(pids.has(p.id)?'計画から外す':'今日の計画へ')+'</button> <button onclick="visitPoint('+q+')">訪問記録</button><br><button onclick="noteForPoint('+q+')">ノート追加</button> <button onclick="editPoint(\'point\','+q+')">編集</button>')}
@@ -324,7 +345,11 @@ if(S.layers.cycles)for(const c of S.cycles){const url='https://www.hellocycling.
 if(S.layers.parking)for(const p of S.parking)marker(p,'parking','P','<b>'+esc(p.name)+'</b><br>'+esc(p.address||'')+'<br>'+esc(p.memo||'')+'<br>'+mapsNavLink(p,'car')+'<br><button onclick="setStartFrom(\'parking\','+esc(JSON.stringify(p.id))+')">出発地点に設定</button> <button onclick="editPoint(\'parking\','+esc(JSON.stringify(p.id))+')">編集</button>');
 if(S.layers.notes)for(const n of S.notes)marker(n,'note','●','<b>'+esc(n.title||shorten(n.memo,45)||'記録')+'</b><br>'+esc(n.category)+' / '+esc(n.type)+'<br>'+esc(dt(n.time))+'<br><button onclick="editNote('+esc(JSON.stringify(n.id))+')">開く</button>');
 if(S.plan.start)marker(S.plan.start,'start','始','<b>本日の出発地点</b><br><button onclick="removeStart()">解除する</button>');
-const r=planPoints();if(r.length){const pts=[...(S.plan.start?[pos(S.plan.start)]:[]),...r.map(pos)];if(pts.length>1)L.polyline(pts,{color:'#c27834',weight:3,dashArray:'7 7'}).addTo(routeGroup);r.forEach((p,i)=>L.marker(pos(p),{interactive:false,icon:L.divIcon({className:'map-pin',html:'<div style="background:#223e38;color:white;border-radius:10px;text-align:center;font-size:10px;min-width:19px">'+(i+1)+'</div>',iconSize:[22,16],iconAnchor:[-12,20]})}).addTo(routeGroup))}
+const cfg=readRangeConfig();if(S.plan.start&&cfg&&validPos(S.plan.start.lat,S.plan.start.lng)){
+ const areaStyle={color:'#1769c2',weight:2,dashArray:'5 5',fillColor:'#57a6ed',fillOpacity:.10,interactive:false};
+ if(cfg.shape==='square')L.rectangle(rangeBounds(S.plan.start,cfg.km),areaStyle).addTo(routeGroup);else L.circle(pos(S.plan.start),{...areaStyle,radius:cfg.km*1000}).addTo(routeGroup);
+}
+const r=planPoints();if(r.length){const pts=[...(S.plan.start?[pos(S.plan.start)]:[]),...r.map(pos),...(S.plan.returnToStart&&S.plan.start?[pos(S.plan.start)]:[])];if(pts.length>1)L.polyline(pts,{color:'#c27834',weight:3,dashArray:'7 7'}).addTo(routeGroup);r.forEach((p,i)=>L.marker(pos(p),{interactive:false,icon:L.divIcon({className:'map-pin',html:'<div style="background:#223e38;color:white;border-radius:10px;text-align:center;font-size:10px;min-width:19px">'+(i+1)+'</div>',iconSize:[22,16],iconAnchor:[-12,20]})}).addTo(routeGroup))}
 if(S.layers.tracks){for(const s of [...S.sessions,...(S.active?[S.active]:[])])if(s.track?.length>1)L.polyline(s.track.map(pos),{color:'#355e9b',weight:3,opacity:.65}).addTo(routeGroup)}
 if(lastGPS)L.circleMarker(pos(lastGPS),{radius:8,color:'#fff',fillColor:'#2368ad',fillOpacity:1,weight:3}).addTo(routeGroup).bindTooltip('現在地');
 $('layers').innerHTML=LAYERS.map(([k,t])=>'<label class="checkbox"><input type="checkbox" '+(S.layers[k]?'checked':'')+' onchange="setLayer(\''+k+'\',this.checked)">'+esc(t)+'</label>').join('');$('mapCounts').textContent='訪問地点 '+S.points.length+' / 自転車 '+S.cycles.length+' / 記録 '+S.notes.length;$('cycleStamp').textContent='位置情報：'+dt(S.cycleUpdated)+'　空き状況：'+dt(S.cycleStatusUpdated)}
@@ -333,13 +358,104 @@ function setMapMode(m){mapMode=m;$('mapMode').textContent=({normal:'地点をタ
 async function locateMap(){try{const p=await getGPS();map.setView(pos(p),16);renderMap();toast('現在地を取得しました（精度 '+Math.round(p.accuracy)+'m）')}catch(e){toast('GPS取得不可：端末の許可・HTTPSをご確認ください')}}
 function fitAll(){const all=[...S.points,...S.cycles,...S.parking,...S.notes].filter(p=>validPos(p.lat,p.lng));if(all.length)map.fitBounds(all.map(pos),{padding:[25,25],maxZoom:16});else map.setView([35.565,139.44],12)}
 function focusPoint(p){go('map');setTimeout(()=>{if(map&&validPos(p.lat,p.lng))map.setView(pos(p),17)},150)}
-function setStartFrom(k,i){const p=(k==='cycle'?S.cycles:S.parking).find(x=>x.id===i);if(p){S.plan.start={lat:p.lat,lng:p.lng,name:p.name};change();toast('出発地点を設定しました')}}
-function removeStart(){S.plan.start=null;change()}
+function setStartFrom(k,i){const p=(k==='cycle'?S.cycles:S.parking).find(x=>x.id===i);if(p){setPlanStart(p);if(map)map.closePopup();toast('出発地点を設定しました')}}
+function removeStart(){S.plan.start=null;S.plan.returnToStart=false;change()}
 function planPoints(){return S.plan.ids.map(i=>S.points.find(p=>p.id===i)).filter(Boolean)}
 function togglePlan(i){S.plan.ids=S.plan.ids.includes(i)?S.plan.ids.filter(x=>x!==i):[...S.plan.ids,i];change()}
-function clearPlan(){S.plan.ids=[];change()}
-function orderPlan(){let rem=planPoints();if(!rem.length)return toast('訪問地点を選択してください');let r=[],cur=S.plan.start||rem.shift();if(!S.plan.start)r.push(cur);while(rem.length){let k=0,b=Infinity;rem.forEach((p,i)=>{const v=hav(cur,p);if(v<b){b=v;k=i}});cur=rem.splice(k,1)[0];r.push(cur)}const length=(a)=>a.reduce((sum,p,i)=>sum+(i?hav(a[i-1],p):S.plan.start?hav(S.plan.start,p):0),0);if(r.length<=100){let best=length(r);for(let pass=0;pass<2;pass++)for(let i=S.plan.start?0:1;i<r.length-1;i++)for(let j=i+1;j<r.length;j++){const n=[...r.slice(0,i),...r.slice(i,j+1).reverse(),...r.slice(j+1)];const l=length(n);if(l<best-0.000001){best=l;r=n}}}S.plan.ids=r.map(x=>x.id);change();toast('訪問順を計算しました')}
-function renderPlan(){if(!$('planMode'))return;$('planMode').value=S.plan.mode;$('dwell').value=S.plan.dwell;const r=planPoints(),d=r.reduce((sum,p,i)=>sum+(i?hav(r[i-1],p):S.plan.start?hav(S.plan.start,p):0),0),f={bike:1.3,walk:1.4,car:1.25}[S.plan.mode]||1.3,speed={bike:10,walk:4,car:15}[S.plan.mode]||10,tm=d*f/speed*60+r.length*S.plan.dwell;$('planSummary').innerHTML='<p><b>'+r.length+' 地点</b>　約 '+(d*f).toFixed(1)+' km　約 '+Math.ceil(tm)+' 分</p><small>出発：'+esc(S.plan.start?.name|| (S.plan.start?'地図指定':'未設定（最初の選択地点）'))+'</small>';$('planList').innerHTML=r.map((p,i)=>'<div class="listitem row"><div class="grow"><b>'+(i+1)+'. '+esc(p.name)+'</b><div class="details">'+(visitedSet().has(p.id)?'✓ 訪問済み':'未訪問')+'</div><div class="tour-map-link">'+mapsNavLink(p,S.plan.mode,'Googleマップでナビ')+'</div></div><button class="small" onclick="focusById('+esc(JSON.stringify(p.id))+')">地図</button><button class="small" onclick="visitPoint('+esc(JSON.stringify(p.id))+')">記録</button><button class="small" onclick="togglePlan('+esc(JSON.stringify(p.id))+')">×</button></div>').join('')||'<div class="empty">地図や一覧から調査地点を追加</div>'}
+function clearPlan(){S.plan.ids=[];S.plan.range=null;S.plan.returnToStart=false;change()}
+// Spatial plan: coordinates only; no external route API and no road-distance claim.
+function planRouteDistance(points,start,closed=false){
+ if(!points.length)return 0;
+ let d=start?hav(start,points[0]):0;
+ for(let j=1;j<points.length;j++)d+=hav(points[j-1],points[j]);
+ if(closed&&start)d+=hav(points.at(-1),start);
+ return d;
+}
+function optimizePlan(points,start,closed=false){
+ const rem=points.filter(p=>validPos(p.lat,p.lng)).slice(); if(!rem.length)return [];
+ const result=[];let cur=start||rem.shift();if(!start)result.push(cur);
+ while(rem.length){let best=Infinity,k=0;for(let j=0;j<rem.length;j++){const d=hav(cur,rem[j]);if(d<best){best=d;k=j}}cur=rem.splice(k,1)[0];result.push(cur)}
+ // Nearest neighbor followed by bounded 2-opt. Reversal only changes boundary edges.
+ if(result.length<=800)for(let pass=0;pass<5;pass++){
+  let improved=false;
+  for(let i=start?0:1;i<result.length-1;i++)for(let j=i+1;j<result.length;j++){
+   const prev=i?result[i-1]:start,next=j+1<result.length?result[j+1]:(closed?start:null);
+   const a=result[i],b=result[j];
+   const old=(prev?hav(prev,a):0)+(next?hav(b,next):0);
+   const alt=(prev?hav(prev,b):0)+(next?hav(a,next):0);
+   if(alt+1e-8<old){for(let l=i,r=j;l<r;l++,r--){[result[l],result[r]]=[result[r],result[l]]}improved=true}
+  }
+  if(!improved)break;
+ }
+ return result;
+}
+function orderPlan(){const points=planPoints();if(!points.length)return toast('訪問地点を選択してください');S.plan.ids=optimizePlan(points,S.plan.start,!!S.plan.returnToStart).map(x=>x.id);change();toast('訪問順を計算しました')}
+function rangeBounds(start,km){
+ const d=km/6371*180/Math.PI,x=d/Math.max(.000001,Math.abs(Math.cos(start.lat*Math.PI/180)));
+ return [[start.lat-d,start.lng-x],[start.lat+d,start.lng+x]];
+}
+function rangeCandidates(start,cfg,points=S.points,visited=visitedSet()){
+ if(!start||!validPos(start.lat,start.lng)||!cfg||!Number.isFinite(cfg.km)||cfg.km<.1||cfg.km>30)return [];
+ const box=cfg.shape==='square'?rangeBounds(start,cfg.km):null;
+ return points.filter(p=>validPos(p.lat,p.lng)&&
+   (cfg.target==='all'||!visited.has(p.id))&&
+   (box?(p.lat>=box[0][0]&&p.lat<=box[1][0]&&p.lng>=box[0][1]&&p.lng<=box[1][1]):hav(start,p)<=cfg.km+1e-9));
+}
+let rangePlanRef=null,rangeAppliedRef=undefined;
+function readRangeConfig(){
+ const x=Number($('rangeKm').value);
+ if(!Number.isFinite(x)||x<.1||x>30)return null;
+ return {shape:$('rangeShape').value==='square'?'square':'circle',km:x,target:$('rangeTarget').value==='all'?'all':'unvisited',closed:!!$('rangeReturn').checked};
+}
+function renderRangeInfo(draw=false){
+ if(!$('rangeInfo'))return;
+ const start=S.plan.start,applied=S.plan.range;
+ if(S.plan!==rangePlanRef||applied!==rangeAppliedRef){
+  rangePlanRef=S.plan;rangeAppliedRef=applied;
+  const c=applied||{shape:'square',km:2,target:'unvisited',closed:true};
+  $('rangeShape').value=c.shape==='square'?'square':'circle';$('rangeKm').value=c.km;
+  $('rangeTarget').value=c.target==='all'?'all':'unvisited';$('rangeReturn').checked=!!c.closed;
+ }
+ $('rangeStartInfo').textContent=start?'出発：'+(start.name||'地図で指定した地点'):'出発地点を設定してください';
+ const cfg=readRangeConfig(),matches=cfg&&start?rangeCandidates(start,cfg):[];
+ const desc=cfg?(cfg.shape==='square'?'約 '+(cfg.km*2).toFixed(1)+' km × '+(cfg.km*2).toFixed(1)+' kmの四方':'半径 '+cfg.km+' km'):'0.1〜30 kmを入力';
+ $('rangeInfo').textContent=desc+(start&&cfg?' ／ 対象 '+matches.length+' 地点':'');
+ $('rangeCreate').disabled=!start||!cfg||!matches.length;
+ if(draw&&map&&currentPage==='map')renderMap();
+}
+function openRangePlan(){
+ if(currentPage!=='map')go('map');
+ setTimeout(()=>$('planRange').scrollIntoView({behavior:'smooth',block:'start'}),160);
+}
+function rangePickStart(){
+ setMapMode('start');
+ $('map').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function setPlanStart(p){
+ S.plan.start={lat:+p.lat,lng:+p.lng,name:p.name||'地図指定'};
+ change();
+}
+async function rangeUseGPS(){
+ try{const p=await getGPS();setPlanStart({...p,name:'現在地'});if(map)map.setView(pos(p),15);toast('現在地を出発地点に設定しました')}
+ catch(e){toast('現在地取得不可：端末の位置情報許可をご確認ください')}
+}
+function generateRangePlan(){
+ const start=S.plan.start,cfg=readRangeConfig();
+ if(!start||!cfg)return toast('出発地点と有効な範囲を指定してください');
+ const tour=tourGet();
+ if(tour&&tour.status!=='finished')return toast('実行中の巡回を終了してから新しい計画を作成してください');
+ const matches=rangeCandidates(start,cfg);
+ if(!matches.length)return toast('条件に該当する地点がありません。範囲を広げてください');
+ const result=optimizePlan(matches,start,cfg.closed);
+ // Preserve visits/notes and ask before replacing a different existing selected set.
+ if(S.plan.ids.length&&S.plan.ids.join('|')!==result.map(p=>p.id).join('|')&&!confirm('現在の訪問計画を '+result.length+' 地点の新しい計画に置き換えますか？ 保存済みの訪問・ノートは残ります。'))return;
+ S.plan.ids=result.map(p=>p.id);
+ S.plan.range={...cfg};S.plan.returnToStart=cfg.closed;
+ change();
+ if(map){const pts=[pos(start),...result.map(pos)];map.fitBounds(pts,{padding:[30,30],maxZoom:15})}
+ toast(result.length+'地点の巡回ルートを作成しました');
+}
+function renderPlan(){if(!$('planMode'))return;$('planMode').value=S.plan.mode;$('dwell').value=S.plan.dwell;renderRangeInfo();const r=planPoints(),d=planRouteDistance(r,S.plan.start,!!S.plan.returnToStart),f={bike:1.3,walk:1.4,car:1.25}[S.plan.mode]||1.3,speed={bike:10,walk:4,car:15}[S.plan.mode]||10,tm=d*f/speed*60+r.length*S.plan.dwell;$('planSummary').innerHTML='<p><b>'+r.length+' 地点</b>　約 '+(d*f).toFixed(1)+' km　約 '+Math.ceil(tm)+' 分'+(S.plan.returnToStart&&S.plan.start?'（出発地点へ戻る）':'')+'</p><small>出発：'+esc(S.plan.start?.name|| (S.plan.start?'地図指定':'未設定（最初の選択地点）'))+'</small>';$('planList').innerHTML=r.map((p,i)=>'<div class="listitem row"><div class="grow"><b>'+(i+1)+'. '+esc(p.name)+'</b><div class="details">'+(visitedSet().has(p.id)?'✓ 訪問済み':'未訪問')+'</div><div class="tour-map-link">'+mapsNavLink(p,S.plan.mode,'Googleマップでナビ')+'</div></div><button class="small" onclick="focusById('+esc(JSON.stringify(p.id))+')">地図</button><button class="small" onclick="visitPoint('+esc(JSON.stringify(p.id))+')">記録</button><button class="small" onclick="togglePlan('+esc(JSON.stringify(p.id))+')">×</button></div>').join('')||'<div class="empty">地図や一覧から調査地点を追加</div>'}
 function focusById(i){const p=S.points.find(x=>x.id===i);if(p)focusPoint(p)}
 function renderPoints(){const q=$('pointQuery').value.toLowerCase(),f=$('pointFilter').value,area=$('pointArea').value,vs=visitedSet();let res=S.points.filter(p=>(!area||p.area===area)&&(!q||[p.name,p.address,p.area,p.source].join(' ').toLowerCase().includes(q))&&(f==='all'||(f==='visited')===vs.has(p.id)));$('pointList').innerHTML=res.slice(0,180).map(p=>'<div class="listitem"><div class="name">'+esc(p.name)+'</div><div class="details">'+(vs.has(p.id)?'✓ 訪問済み':'○ 未訪問')+'　'+esc(p.area||'')+' '+esc(p.address||'')+'</div><div class="row"><label class="checkbox grow"><input type="checkbox" '+(S.plan.ids.includes(p.id)?'checked':'')+' onchange="togglePlan('+esc(JSON.stringify(p.id))+')">今日の計画</label><button class="small" onclick="focusById('+esc(JSON.stringify(p.id))+')">地図</button><button class="small" onclick="visitPoint('+esc(JSON.stringify(p.id))+')">訪問</button></div></div>').join('')+(res.length>180?'<p class="muted">先頭180件表示。検索で絞り込めます。</p>':'')||'<div class="empty">地点がありません。地図で登録または設定からデータ取込。</div>'}
 $('planMode').onchange=()=>{S.plan.mode=$('planMode').value;change()};$('dwell').onchange=()=>{S.plan.dwell=Math.max(0,Math.min(60,+$('dwell').value||0));change()};$('pointQuery').oninput=renderPoints;$('pointFilter').onchange=renderPoints;$('pointArea').innerHTML+='<option disabled>────────</option>'+opts(AREAS,'');$('pointArea').onchange=renderPoints;
@@ -759,7 +875,7 @@ function tourStartDialog(){
   if(!selected.length)return toast('対象地点がありません。全地点を選ぶか計画を変更してください。');
   const seen=new Set();
   const steps=selected.filter(p=>!seen.has(p.id)&&seen.add(p.id)).map(p=>({id:id(),pointId:p.id,name:String(p.name||'訪問地点'),address:String(p.address||''),area:String(p.area||'未分類'),lat:+p.lat,lng:+p.lng,status:'pending'}));
-  const t={id:id(),status:'active',startedAt:now(),mode:TOUR_MODES[$('tourStartMode').value]?$('tourStartMode').value:'bike',steps};
+  const t={id:id(),status:'active',startedAt:now(),mode:TOUR_MODES[$('tourStartMode').value]?$('tourStartMode').value:'bike',steps};if(S.plan.returnToStart&&S.plan.start&&validPos(S.plan.start.lat,S.plan.start.lng))t.returnStart={...S.plan.start};
   const old=S.plan.tour,oldActive=S.active,wantActivity=!!$('tourAutoActivity')?.checked;
   S.plan.tour=t;if(wantActivity)tourRecordSession(t);
   tourWriting=true;$('tourStartConfirm').disabled=true;
@@ -875,7 +991,7 @@ function renderTourLaunch(){
  const t=tourGet(),c=tourCounts(t),s=tourCurrent(t);
  const status=t?(t.status==='finished'?'前回の巡回：'+c.done+'訪問・'+c.skipped+'保留':(t.status==='paused'?'中断中':'巡回中')+'　'+c.visited+'/'+c.total+'地点訪問・'+c.skipped+'保留'):'今日の計画：'+planPoints().length+'地点';
  const label=t?(t.status==='finished'?'巡回結果・次の巡回':'巡回を開く'):'連続巡回を開始';
- for(const [i,home] of [['homeTour',true],['mapTour',false]])if($(i))$(i).innerHTML=(home?'<h3>連続巡回</h3>':'')+'<div class="row" style="align-items:center;gap:10px"><div class="grow"><b>'+esc(status)+'</b>'+(s?'<div class="muted tour-small">次：'+esc(s.name)+'</div>':'')+'</div><button class="primary" onclick="tourOpen()">'+esc(label)+'</button></div>';
+ for(const [i,home] of [['homeTour',true],['mapTour',false]])if($(i))$(i).innerHTML=(home?'<h3>連続巡回</h3>':'')+'<div class="row" style="align-items:center;gap:10px"><div class="grow"><b>'+esc(status)+'</b>'+(s?'<div class="muted tour-small">次：'+esc(s.name)+'</div>':'')+'</div><button class="primary" onclick="'+(!home&&t?.status==='finished'&&planPoints().length?'tourStartDialog()':'tourOpen()')+'">'+esc(!home&&t?.status==='finished'&&planPoints().length?'新しい巡回を開始':label)+'</button></div>'+(home?'<button class="wide range-home" onclick="openRangePlan()">◎ 周辺ルートを作る</button>':'');
 }
 function renderTour(){
  renderTourLaunch();
@@ -888,7 +1004,7 @@ function renderTour(){
  const activity=S.active?'<p class="muted tour-small">フィールドワーク計測中：'+Math.floor(mins(S.active.start))+'分　<button class="small" onclick="finishSession()">活動終了・振り返り</button></p>':'<p class="muted tour-small">活動時間の計測なし。訪問・ノートは記録されます。<button class="small" onclick="tourBeginActivity()">活動を開始</button></p>';
  let main='';
  if(doneAll){
-  main='<div class="card"><h3>巡回結果</h3><p>訪問 '+c.done+'地点、保留 '+c.skipped+'地点</p>'+(c.skipped?'<button class="primary wide" onclick="tourRetrySkipped()">保留地点を再巡回</button>':'')+'<button class="wide" style="margin-top:8px" onclick="go(\'map\')">次の訪問計画を作る</button><button class="wide" style="margin-top:8px" onclick="tourStartDialog()">現在の計画で新しい巡回</button>'+(S.active?'<button class="primary wide" style="margin-top:8px" onclick="finishSession()">活動終了・振り返り</button>':'<button class="wide" style="margin-top:8px" onclick="go(\'stats\')">集計・振り返り</button>')+'</div>';
+  main='<div class="card"><h3>巡回結果</h3><p>訪問 '+c.done+'地点、保留 '+c.skipped+'地点</p>'+(t.returnStart&&validPos(t.returnStart.lat,t.returnStart.lng)?'<div class="notice"><b>出発地点へ戻る</b><p>'+esc(t.returnStart.name||'出発地点')+'</p>'+mapsNavLink(t.returnStart,t.mode,'Googleマップで帰路を開く')+'</div>':'')+(c.skipped?'<button class="primary wide" onclick="tourRetrySkipped()">保留地点を再巡回</button>':'')+'<button class="wide" style="margin-top:8px" onclick="go(\'map\')">次の訪問計画を作る</button><button class="wide" style="margin-top:8px" onclick="tourStartDialog()">現在の計画で新しい巡回</button>'+(S.active?'<button class="primary wide" style="margin-top:8px" onclick="finishSession()">活動終了・振り返り</button>':'<button class="wide" style="margin-top:8px" onclick="go(\'stats\')">集計・振り返り</button>')+'</div>';
  }else{
   const ix=t.steps.indexOf(s)+1,recorded=s.status==='recorded',arrived=s.status==='arrived';
   const modeHtml='<div class="tour-mode" role="group" aria-label="移動手段">'+Object.entries(TOUR_MODES).map(([mode,label])=>'<button class="'+(t.mode===mode?'selected-mode':'')+'" aria-pressed="'+(t.mode===mode)+'" onclick="tourSetMode(\''+mode+'\')" '+(tourWriting?'disabled':'')+'>'+esc(label)+'</button>').join('')+'</div>';
